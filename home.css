@@ -1,0 +1,283 @@
+/* Homepage: frosted glass over the ASCII shark ocean (ported from the Sky Sharks app).
+   Light is the default and inverts the ocean canvas so the sharks sit on white paper.
+   The blog and post pages keep style.css and are not affected by this file. */
+
+:root {
+  --paper: #000;
+  --ink: #f5f5f5;
+  --graphite: #9a9a9a;
+  --mist: #5e5e5e;
+  --hair: rgba(255, 255, 255, 0.08);
+  --glass: rgba(8, 8, 8, 0.32);
+  --glass-solid: rgba(28, 28, 28, 0.75);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 32px -12px rgba(0, 0, 0, 0.6);
+  --glass-clear: rgba(10, 10, 12, 0.16);
+  --glass-pill: rgba(10, 10, 12, 0.3);
+  --glass-depth:
+0 14px 34px -16px rgba(0, 0, 0, 0.65);
+  --rim: rgba(255, 255, 255, 0.22);
+  --rim-low: rgba(255, 255, 255, 0.07);
+  --marker: #ffe14d;
+  --sky: #9fd4ff;
+  --ocean-filter: brightness(0.95);
+  --ocean-dim: rgba(0, 0, 0, 0.42); /* ≈ brightness(0.55) */
+  --sans: "Manrope", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --paper: #fff;
+  --ink: #111214;
+  --graphite: #5c5f66;
+  --mist: #8d9098;
+  --hair: rgba(0, 0, 0, 0.09);
+  --glass: rgba(255, 255, 255, 0.4);
+  --glass-solid: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(0, 0, 0, 0.07);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 34px -14px rgba(20, 30, 60, 0.28);
+  --glass-clear: rgba(255, 255, 255, 0.18);
+  --glass-pill: rgba(255, 255, 255, 0.45);
+  --glass-depth:
+0 12px 32px -16px rgba(20, 30, 60, 0.28);
+  --rim: rgba(255, 255, 255, 1);
+  --rim-low: rgba(0, 0, 0, 0.1);
+  --marker: #b98a00;
+  --sky: #1f6fb2;
+  /* the renderer paints on black: invert to white paper, hue-rotate keeps the colours close */
+  /* the renderer paints on black: invert to white paper, hue-rotate keeps the colours close */
+  --ocean-filter: invert(1) hue-rotate(180deg) brightness(1.02);
+  --ocean-dim: rgba(255, 255, 255, 0.55); /* ≈ opacity(0.45) on white */
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "liga" 0;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 2px solid var(--graphite); outline-offset: 3px; border-radius: 8px; }
+::selection { background: rgba(255, 225, 77, 0.35); }
+
+.glass {
+  position: relative;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px) saturate(80%);
+  -webkit-backdrop-filter: blur(12px) saturate(80%);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+  /* read by liquid-glass.js when it builds each element's refraction filter */
+  --lg-blur: 5px;
+  --lg-sat: 120%;
+}
+
+/* ------------------------------------------------------------ liquid glass (Chromium)
+   liquid-glass.js adds .lg-on once each element has its own displacement filter.
+   The tint thins out so the refracted sharks show through the rim, and a specular
+   ring catches light from the top-left. */
+.lg-on .glass {
+  background: var(--glass-clear);
+  border-color: transparent;
+  box-shadow: var(--glass-depth);
+}
+.lg-on .glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--rim) 0%, transparent 32%, transparent 66%, var(--rim-low) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lg-on .top__bar { --lg-blur: 4px; --lg-sat: 150%; }
+.lg-on .hero__links a { --lg-blur: 2px; --lg-sat: 150%; background: var(--glass-pill); }
+.lg-on .hero__lede { --lg-blur: 2px; --lg-sat: 140%; }
+
+/* ------------------------------------------------------------ ocean */
+.ocean { position: fixed; inset: 0; z-index: 0; }
+.ocean canvas {
+  display: block; width: 100vw; height: 100vh;
+  font-family: var(--mono); font-weight: 600;
+  filter: var(--ocean-filter);
+}
+/* past the hero the sharks slow and dim so the text reads clearly. The dim is an overlay
+   fading its opacity (compositor-only); transitioning the canvas filter instead made every
+   glass card recompute its backdrop each frame and the scroll hitched. */
+.ocean::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--ocean-dim); opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ocean.is-calm::after { opacity: 1; }
+
+/* ------------------------------------------------------------ top bar */
+.top {
+  position: fixed; top: 14px; left: 0; right: 0; z-index: 20;
+  display: flex; justify-content: center; padding: 0 12px; pointer-events: none;
+}
+.top__bar {
+  pointer-events: auto; display: flex; align-items: center; gap: 2px;
+  padding: 5px; border-radius: 16px;
+}
+.top a, .theme-toggle {
+  height: 38px; padding: 0 14px; border-radius: 11px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 400; color: var(--graphite);
+  transition: color 0.2s, background 0.2s;
+}
+.top a:hover, .theme-toggle:hover { color: var(--ink); background: var(--hair); }
+.top .mark { color: var(--ink); font-weight: 500; }
+.top__sep { width: 1px; height: 20px; background: var(--hair); margin: 0 4px; }
+.theme-toggle { width: 38px; padding: 0; justify-content: center; }
+.theme-toggle .moon { display: none; }
+:root[data-theme="light"] .theme-toggle .sun { display: none; }
+:root[data-theme="light"] .theme-toggle .moon { display: block; }
+
+/* ------------------------------------------------------------ hero */
+main { position: relative; z-index: 1; }
+.hero {
+  min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 110px 24px 80px; text-align: center;
+}
+.hero { position: relative; }
+/* scroll cue: bobs three times after load, then rests (compositor-only transform, no per-frame JS) */
+.scroll-cue {
+  position: absolute; left: 50%; bottom: 28px; translate: -50% 0;
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--graphite); transition: color 0.2s;
+  animation: cue-bob 1.6s ease-in-out 1.2s 3 both;
+}
+.scroll-cue:hover { color: var(--ink); }
+@keyframes cue-bob {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+.hero h1 {
+  font-weight: 250; font-size: clamp(48px, 8.5vw, 112px); letter-spacing: -0.045em; line-height: 1;
+  margin-bottom: 30px; text-shadow: 0 2px 30px var(--paper);
+}
+.hero__lede {
+  max-width: 34ch; padding: 14px 24px; border-radius: 18px;
+  font-size: clamp(17px, 2vw, 20px); line-height: 1.5; color: var(--ink);
+}
+.hero__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; list-style: none; }
+.hero__links a {
+  display: inline-block; padding: 10px 20px; border-radius: 99px; font-size: 17px; font-weight: 300; line-height: 1.5; color: var(--ink);
+  transition: color 0.15s, background 0.15s;
+}
+.hero__links a:hover { color: var(--ink); background: var(--glass-solid); }
+.hero__links a, .theme-toggle { transition: color 0.15s, background 0.15s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hero__links a:active, .theme-toggle:active { transform: scale(0.94); transition-duration: 0.12s; }
+
+/* ------------------------------------------------------------ sections */
+.stack {
+  width: min(820px, calc(100% - 32px)); margin: 0 auto; padding-bottom: 60px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.panel { border-radius: 22px; padding: 34px 38px; scroll-margin-top: 80px; }
+.panel h2 { font-size: 14px; font-weight: 500; color: var(--mist); margin-bottom: 16px; letter-spacing: 0.01em; }
+.statement { font-size: clamp(19px, 2.3vw, 23px); line-height: 1.5; font-weight: 300; max-width: 52ch; letter-spacing: -0.01em; }
+
+.rows { list-style: none; display: flex; flex-direction: column; }
+.row {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 28px; padding: 22px 0;
+  border-top: 1px solid var(--hair);
+}
+.row:first-child { border-top: 0; padding-top: 4px; }
+.row h3 { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.35; }
+.row .role { color: var(--graphite); font-size: 15px; margin-top: 2px; }
+.row-main > p:not(.role) { margin-top: 10px; color: var(--graphite); font-size: 15.5px; max-width: 64ch; }
+.when { font-family: var(--mono); font-size: 12.5px; color: var(--mist); white-space: nowrap; padding-top: 4px; }
+
+.featured h3 { font-size: 20px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.stats div { padding: 12px 14px; border-radius: 14px; background: var(--hair); }
+.stats dt { font-size: 26px; font-weight: 300; letter-spacing: -0.03em; color: var(--ink); line-height: 1.2; }
+.stats dd { font-size: 13px; color: var(--graphite); line-height: 1.4; margin-top: 2px; }
+
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tags li {
+  padding: 3px 11px; border-radius: 99px; font-size: 12.5px; color: var(--graphite);
+  border: 1px solid var(--hair);
+}
+.more {
+  display: inline-flex; margin-top: 18px; padding: 8px 16px; border-radius: 12px;
+  font-size: 15px; color: var(--graphite); background: var(--hair); transition: color 0.15s;
+}
+.more:hover { color: var(--ink); }
+.repo {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 14px;
+  font-size: 14px; color: var(--graphite);
+  border-bottom: 1px solid var(--hair); padding-bottom: 1px; transition: color 0.2s;
+}
+.repo:hover { color: var(--ink); }
+
+.toolkit { display: grid; grid-template-columns: 1fr 2fr; gap: 28px; }
+.toolkit h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.toolkit p { color: var(--graphite); font-size: 15.5px; }
+
+.email {
+  display: inline-block; margin-top: 20px; font-size: clamp(20px, 3vw, 28px); font-weight: 300; letter-spacing: -0.02em;
+  background: linear-gradient(transparent 64%, rgba(255, 225, 77, 0.22) 64%); padding: 0 2px;
+  transition: background 0.2s;
+}
+.email:hover { background: rgba(255, 225, 77, 0.22); }
+.links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.links a {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 99px; font-size: 14px; color: var(--graphite);
+  border: 1px solid var(--hair); transition: color 0.15s, border-color 0.15s;
+}
+.links a:hover { color: var(--ink); border-color: var(--graphite); }
+
+.quote { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: center; padding: 50px 50px; }
+.quote img { width: 100%; height: auto; display: block; border-radius: 14px; filter: grayscale(1) contrast(1.05); }
+.quote blockquote p { text-indent: -0.42em; /* hang the opening quote mark */ font-size: 26px; line-height: 1.48; font-weight: 300; letter-spacing: -0.005em; }
+.quote footer { margin-top: 20px; font-size: 16px; color: var(--graphite); }
+/* tablet / narrow window: a smaller photo so the quote keeps a comfortable line length */
+@media (max-width: 960px) {
+  .quote { grid-template-columns: 190px 1fr; gap: 32px; padding: 40px 40px; }
+  .quote blockquote p { font-size: 23px; }
+}
+
+.foot {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 18px 6px 0; font-size: 13px; color: var(--mist);
+}
+.foot a { color: var(--graphite); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 3px; }
+.foot .credits { max-width: 60ch; }
+.foot .credits a { white-space: nowrap; }
+.foot a:hover { color: var(--ink); }
+
+/* ------------------------------------------------------------ small screens */
+@media (max-width: 720px) {
+  .top a.hide-sm, .top__sep.hide-sm { display: none; }
+  .top a, .theme-toggle { padding: 0 11px; font-size: 14px; }
+  .theme-toggle { padding: 0; }
+  .panel { padding: 26px 22px; border-radius: 18px; }
+  .row { grid-template-columns: 1fr; }
+  .when { order: -1; padding-top: 0; }
+  .stats { grid-template-columns: 1fr; }
+  .toolkit { grid-template-columns: 1fr; gap: 18px; }
+  .quote { grid-template-columns: 1fr; padding: 28px 24px; gap: 22px; }
+  .quote figure { max-width: 240px; }
+  .quote blockquote p { font-size: 21px; }
+  .quote footer { margin-top: 14px; font-size: 15px; }
+}
+@media (max-width: 380px) {
+  .quote blockquote p { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

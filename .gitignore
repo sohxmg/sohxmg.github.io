@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Local scratch: not part of the site (see CLAUDE.md)
+_backup/
+example*.js
+fontlab.html
+feynapple.jpg
+Screenshot*.png
+
+# Local tooling
+__pycache__/
+*.pyc
+.claude/settings.local.json

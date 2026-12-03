@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "rl-kl-direction",
+    "title": "Why RL makes LLMs less creative: it's the direction of the KL divergence.",
+    "date": "2026-12-03",
+    "summary": "Higher pass@1, lower pass@k. An information-theoretic look at entropy collapse, and how to fix it.",
+    "draft": false
+  },
+  {
+    "slug": "hello-latex",
+    "title": "A cheat sheet for writing posts",
+    "date": "2026-10-17",
+    "summary": "Everything this blog can render, in one place. Delete me whenever.",
+    "draft": true
+  }
+]

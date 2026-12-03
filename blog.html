@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Writing — Soham Gawand</title>
+  <meta name="description" content="Notes and essays by Soham Gawand on reinforcement learning, reasoning and the systems underneath." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦈</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400&family=Manrope:wght@200..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="nav.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="top">
+    <nav class="top__bar glass" aria-label="Main" data-lg-pause>
+      <a class="mark" href="index.html">Soham Gawand</a>
+      <span class="top__sep hide-sm" aria-hidden="true"></span>
+      <a class="hide-sm" href="index.html#work">Work</a>
+      <a class="hide-sm" href="index.html#projects">Projects</a>
+      <a href="blog.html" aria-current="page">Writing</a>
+      <a class="hide-sm" href="index.html#contact">Contact</a>
+      <button class="theme-toggle" type="button" aria-pressed="true" aria-label="Switch to dark mode">
+        <svg class="sun" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 2v1.8M10 16.2V18M2 10h1.8M16.2 10H18M4.3 4.3l1.3 1.3M14.4 14.4l1.3 1.3M4.3 15.7l1.3-1.3M14.4 5.6l1.3-1.3"/></svg>
+        <svg class="moon" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero hero--short">
+      <div class="intro">
+        <p class="eyebrow">Writing</p>
+        <h1>Notes &amp; <em>essays.</em></h1>
+        <p class="lede">Working notes on reinforcement learning, reasoning, and the systems underneath.</p>
+      </div>
+      <div id="art" class="art" data-scene="blog" aria-hidden="true"></div>
+    </section>
+
+    <!-- The posts sit straight on the page, no glass box around them. Each one is a
+         clickable row that opens post.html?p=<slug>. Write posts as Markdown in posts/;
+         see posts/README.md. -->
+    <div class="writing">
+      <section class="block" id="posts">
+        <p class="label"><span>01</span>Posts</p>
+        <div class="body">
+          <ol class="posts"></ol>
+          <p class="empty">Nothing published yet. The first notes are on their way.</p>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p>© 2026 Soham Gawand</p>
+        <p>Painted in watercolor with p5.brush. Liquid glass adapted from <a href="https://github.com/rdev/liquid-glass-react" target="_blank" rel="noopener">liquid-glass-react</a>.</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="vendor/p5.min.js"></script>
+  <script src="vendor/p5.brush.js"></script>
+  <script src="art.js"></script>
+  <script src="blog.js"></script>
+  <script src="liquid-glass.js"></script>
+</body>
+</html>
