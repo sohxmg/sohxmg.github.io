@@ -7,6 +7,9 @@
 
 (function () {
   const root = document.documentElement;
+  // Helvetica only on Apple devices; everywhere else style.css falls back to Inter.
+  // iPads report themselves as Macs, so the platform check covers them too.
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) root.dataset.apple = "";
   const KEY = "home-theme-v2";
 
   function saved() {
