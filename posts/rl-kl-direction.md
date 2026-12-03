@@ -1,5 +1,5 @@
 ---
-title: Why RL makes LLMs less creative: it's the direction of the KL divergence.
+title: Why RL makes LLMs less diverse: it's the direction of the KL divergence.
 date: 2026-12-03
 summary: Higher pass@1, lower pass@k. An information-theoretic look at entropy collapse, and how to fix it.
 ---
