@@ -12,7 +12,7 @@
    ---
    ```
 
-3. Write Markdown below it. Math: `$inline$` and `$$display$$`. See `hello-latex.md` for everything.
+3. Write Markdown below it. Math: `$inline$` and `$$display$$`. Write a literal dollar as `\$`. Footnotes (`[^id]`) become margin notes.
 4. Preview: `python3 serve.py`, then open http://localhost:8000/blog.html and refresh after saving.
 
 Drafts appear (with a Draft tag) only on localhost. Before deploying, run `python3 serve.py --build`
