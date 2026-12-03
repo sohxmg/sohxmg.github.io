@@ -24,7 +24,9 @@ const TOKENS = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)|\\\$|\$\$([\s\S]+?)\$\
 
 // Footnotes: [^id] in the text, and a line "[^id]: note" anywhere in the post. Each one
 // becomes a numbered margin note beside the line that cites it.
-const FOOTNOTE_REF = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)|\[\^([^\]\s]+)\](?!:)/g;
+// The definitions are removed first, so a ref followed by a colon ("…2024)[^tulu]:") is
+// still a ref.
+const FOOTNOTE_REF = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)|\[\^([^\]\s]+)\]/g;
 
 function footnotes(body) {
   const notes = {};
@@ -38,6 +40,28 @@ function footnotes(body) {
     n += 1;
     return `<sup class="fn-ref" id="fnref-${n}">${n}</sup>` +
       `<span class="sidenote" role="note"><sup>${n}</sup>${marked.parseInline(notes[id])}</span>`;
+  });
+}
+
+// Without room in the margin, a note placed where it is cited would split the sentence in
+// two. So each note also gets a copy under the paragraph (or list item) that cites it, and
+// the CSS shows either the margin notes or these copies, depending on the width.
+function buildNoteCopies(content) {
+  const groups = new Map();
+  content.querySelectorAll(".sidenote").forEach((note) => {
+    let block = note.closest("li") || note;
+    while (!block.closest("li") && block.parentElement !== content) block = block.parentElement;
+    if (!groups.has(block)) {
+      const box = document.createElement("div");
+      box.className = "notes-below";
+      box.setAttribute("role", "note");
+      if (block.tagName === "LI") block.append(box); else block.after(box);
+      groups.set(block, box);
+    }
+    const copy = note.cloneNode(true);
+    copy.className = "note-copy";
+    copy.removeAttribute("role");
+    groups.get(block).append(copy);
   });
 }
 
@@ -153,6 +177,14 @@ async function main() {
     if (src && !/^(https?:|\/|data:)/.test(src)) img.src = `posts/${src}`;
   });
   buildFigures(content);
+  buildNoteCopies(content);
+  // a wide table scrolls on its own instead of pushing the page sideways on a phone
+  content.querySelectorAll("table").forEach((table) => {
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    table.replaceWith(wrap);
+    wrap.append(table);
+  });
   content.querySelectorAll("pre code").forEach((el) => hljs.highlightElement(el));
   buildContents(content);
 }
