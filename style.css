@@ -1,3 +1,17 @@
+/* Helvetica only where it is really installed (Apple devices). Android and Windows answer
+   to the name "Helvetica" with Roboto or Arial, which would win over Inter; local() only
+   matches a real installed face, so everywhere else the stacks fall through to Inter.
+   Each face is the one Chrome on macOS picked for that weight before this change. */
+@font-face { font-family: "Local Helvetica"; font-weight: 300; font-style: normal; src: local("Helvetica Light"), local("Helvetica-Light"); }
+@font-face { font-family: "Local Helvetica"; font-weight: 300; font-style: italic; src: local("Helvetica Light Oblique"), local("Helvetica-LightOblique"); }
+@font-face { font-family: "Local Helvetica"; font-weight: 400; font-style: normal; src: local("Helvetica"), local("Helvetica-Regular"); }
+@font-face { font-family: "Local Helvetica"; font-weight: 400; font-style: italic; src: local("Helvetica Oblique"), local("Helvetica-Oblique"); }
+@font-face { font-family: "Local Helvetica"; font-weight: 700; font-style: normal; src: local("Helvetica Bold"), local("Helvetica-Bold"); }
+@font-face { font-family: "Local Helvetica"; font-weight: 700; font-style: italic; src: local("Helvetica Bold Oblique"), local("Helvetica-BoldOblique"); }
+@font-face { font-family: "Local Helvetica Neue"; font-weight: 100; font-style: normal; src: local("Helvetica Neue UltraLight"), local("HelveticaNeue-UltraLight"); }
+@font-face { font-family: "Local Helvetica Neue"; font-weight: 300; font-style: normal; src: local("Helvetica Neue Light"), local("HelveticaNeue-Light"); }
+@font-face { font-family: "Local Helvetica Neue"; font-weight: 400; font-style: normal; src: local("Helvetica Neue"), local("HelveticaNeue"); }
+
 :root {
   --paper: #ffffff;
   --ink: #16204a;
@@ -53,7 +67,7 @@ html, body {
 /* Everything is set in light Helvetica; only the headline uses Helvetica Neue at its
    thinnest. Inter stands in on systems without either. */
 body {
-  font-family: Helvetica, "Inter", Arial, sans-serif;
+  font-family: "Local Helvetica", "Inter", Arial, sans-serif;
   font-weight: 300;
   overflow-x: hidden;
 }
@@ -90,7 +104,7 @@ a { color: inherit; text-decoration: none; }
 .eyebrow { margin-bottom: 28px; }
 
 h1 {
-  font-family: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
+  font-family: "Local Helvetica Neue", "Local Helvetica", "Inter", Arial, sans-serif;
   font-weight: 100;
   font-size: clamp(44px, 5.8vw, 88px);
   line-height: 1.04;
@@ -216,7 +230,7 @@ h3 {
 .stats div { max-width: 210px; }
 
 .stats dt {
-  font-family: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
+  font-family: "Local Helvetica Neue", "Local Helvetica", "Inter", Arial, sans-serif;
   font-weight: 100;
   font-size: 44px;
   line-height: 1;
@@ -272,7 +286,7 @@ h3 {
 /* the quote and its attribution share the headline's ultra-thin Helvetica Neue */
 .quote blockquote p,
 .quote blockquote footer {
-  font-family: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
+  font-family: "Local Helvetica Neue", "Local Helvetica", "Inter", Arial, sans-serif;
   font-weight: 100;
 }
 
@@ -477,7 +491,7 @@ h3 {
 .toc:empty { visibility: hidden; }
 
 .prose {
-  font-family: Helvetica, Arial, sans-serif;
+  font-family: "Local Helvetica", "Inter", Arial, sans-serif;
   font-weight: 400;
   font-size: 17px;
   line-height: 1.8;
@@ -494,7 +508,7 @@ h3 {
   scroll-margin-top: 112px;
 }
 .prose h2 {
-  font-family: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
+  font-family: "Local Helvetica Neue", "Local Helvetica", "Inter", Arial, sans-serif;
   font-weight: 300;
   font-size: 30px;
   margin-top: 3em;
